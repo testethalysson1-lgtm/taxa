@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Verificação de Segurança</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #111118;
+    --card2: #16161f;
+    --border: rgba(120,80,255,0.18);
+    --border2: rgba(120,80,255,0.35);
+    --purple: #7c3aed;
+    --purple2: #9d5cff;
+    --cyan: #22d3ee;
+    --green: #22c55e;
+    --text: #f0eeff;
+    --muted: rgba(200,190,255,0.5);
+    --danger: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(34,211,238,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 28px 18px 40px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .card {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 28px;
+    padding: 32px 24px 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(124,58,237,0.12), 0 24px 60px rgba(0,0,0,0.5);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--purple2), var(--cyan), transparent);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .icon-wrap {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(34,211,238,0.15));
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 22px;
+    position: relative;
+    box-shadow: 0 0 30px rgba(124,58,237,0.3);
+  }
+
+  .icon-wrap svg { width: 30px; height: 30px; }
+
+  .title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    letter-spacing: -0.3px;
+  }
+
+  .title span {
+    background: linear-gradient(135deg, var(--purple2), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .desc strong { color: var(--purple2); -webkit-text-fill-color: var(--purple2); font-weight: 600; }
+  .desc em { color: #fb923c; -webkit-text-fill-color: #fb923c; font-style: normal; font-weight: 600; }
+
+  .features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    transition: border-color 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .feature-item:nth-child(1) { animation-delay: 0.05s; }
+  .feature-item:nth-child(2) { animation-delay: 0.1s; }
+  .feature-item:nth-child(3) { animation-delay: 0.15s; }
+  .feature-item:nth-child(4) { animation-delay: 0.2s; }
+
+  .feature-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(124,58,237,0.2);
+    border: 1.5px solid var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .feature-check svg { width: 12px; height: 12px; color: var(--purple2); }
+  .feature-text { font-size: 13.5px; color: rgba(220,210,255,0.85); font-weight: 500; line-height: 1.3; }
+
+  .price-section { text-align: center; margin-bottom: 8px; }
+
+  .price-old {
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: line-through;
+    margin-bottom: 2px;
+    display: none;
+  }
+
+  .price-main {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--purple2), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+  .price-refund {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--cyan);
+    font-weight: 500;
+  }
+
+  .btn-main {
+    width: 100%;
+    padding: 17px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed, #22d3ee);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0 12px;
+    box-shadow: 0 6px 28px rgba(124,58,237,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+  }
+
+  .btn-main:active { transform: scale(0.97); box-shadow: 0 2px 12px rgba(124,58,237,0.3); }
+
+  .btn-cancel {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .btn-cancel:hover { color: var(--text); }
+
+  .discount-badge {
+    display: none;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+    margin-bottom: 16px;
+    animation: pulse 2s infinite;
+  }
+
+  .discount-badge p:first-child {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #f87171;
+    margin-bottom: 2px;
+  }
+
+  .discount-badge p:last-child { font-size: 12px; color: var(--muted); }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.75} }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal-box {
+    width: 100%; max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 28px 28px 0 0;
+    padding: 28px 22px 36px;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    max-height: 92vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-box::before {
+    content: '';
+    display: block;
+    width: 40px; height: 4px;
+    background: var(--border2);
+    border-radius: 999px;
+    margin: 0 auto 24px;
+  }
+
+  .modal-overlay.open .modal-box { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 22px; }
+
+  .pix-step { display: block; }
+
+  .qr-wrap {
+    display: flex; justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .qr-wrap img {
+    width: 172px; height: 172px;
+    border-radius: 14px;
+    border: 2px solid var(--border2);
+    background: #fff;
+  }
+
+  .pix-valor {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    text-align: center;
+    background: linear-gradient(135deg, var(--purple2), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .pix-sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+  .code-label { font-size: 12px; font-weight: 600; color: rgba(200,185,255,0.7); margin-bottom: 6px; }
+
+  .code-box {
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 13px;
+    padding: 12px 14px;
+    word-break: break-all;
+    font-size: 11px;
+    color: var(--purple2);
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+
+  .code-box:active { background: rgba(124,58,237,0.2); }
+
+  .code-hint { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+  .status-badge {
+    display: flex; align-items: center; justify-content: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 auto 12px;
+    width: fit-content;
+  }
+
+  .status-waiting { background: rgba(234,179,8,0.12); border: 1px solid rgba(234,179,8,0.35); color: #fbbf24; animation: pulse 1.5s infinite; }
+  .status-paid    { background: rgba(34,197,94,0.12);  border: 1px solid rgba(34,197,94,0.4);  color: #4ade80; }
+  .status-expired { background: rgba(239,68,68,0.12);  border: 1px solid rgba(239,68,68,0.35); color: #f87171; }
+
+  .expiry-txt { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: linear-gradient(135deg, #7c3aed, #22d3ee);
+    color: #fff;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+    z-index: 999;
+    white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .exit-modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(10px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .exit-modal.open { opacity: 1; pointer-events: all; }
+
+  .exit-box {
+    background: var(--card);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 24px;
+    padding: 30px 22px 24px;
+    width: 100%; max-width: 340px;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 0 60px rgba(239,68,68,0.15);
+  }
+
+  .exit-modal.open .exit-box { transform: scale(1); }
+
+  .exit-icon { font-size: 42px; margin-bottom: 14px; display: block; }
+
+  .exit-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #f87171;
+  }
+
+  .exit-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+
+  .exit-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .exit-price-old {
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: line-through;
+    margin-bottom: 18px;
+  }
+
+  .exit-timer {
+    font-size: 12px;
+    color: #f87171;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  .exit-timer span { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="card">
+
+    <div class="icon-wrap">
+      <svg fill="none" viewBox="0 0 24 24" stroke="url(#g1)" stroke-width="2">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9d5cff"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+
+    <h1 class="title">Taxa de Verificação de <span>Identidade</span></h1>
+
+    <p class="desc">
+      Para garantir a <strong>segurança</strong> da sua compra, é necessário realizar a verificação de identidade.
+      Essa taxa é <em>obrigatória</em> para liberar o acesso à sua conta.
+    </p>
+
+    <div class="discount-badge" id="discountBadge">
+      <p>🎉 Oferta especial desbloqueada!</p>
+      <p>Você ganhou R$ 5,00 de desconto por tempo limitado</p>
+    </div>
+
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-check">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="feature-text">🔐 Verificação de identidade obrigatória</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-check">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="feature-text">✅ Liberação imediata após pagamento</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-check">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="feature-text">🛡️ Proteção contra fraudes e acessos indevidos</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-check">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span class="feature-text">🤖 Processo 100% seguro e automatizado</span>
+      </div>
+    </div>
+
+    <div class="price-section">
+      <div class="price-old" id="priceOld">R$ 30,00</div>
+      <div class="price-main" id="priceMain">R$ 30,00</div>
+      <div class="price-sub">Pagamento único · Ativação imediata</div>
+      <div class="price-refund">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#22d3ee" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Valor reembolsado automaticamente após 5 minutos
+      </div>
+    </div>
+
+    <button class="btn-main" id="btnVerificar" onclick="openPayModal()">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Verificar Agora
+    </button>
+    <button class="btn-cancel" id="btnCancelar" onclick="triggerExitIntent()">Cancelar</button>
+
+  </div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-box">
+    <div class="pix-step" id="pixStep">
+      <div class="modal-title">PIX Gerado! 🎉</div>
+      <div class="modal-sub">Escaneie o QR Code ou copie o código</div>
+
+      <div class="qr-wrap">
+        <img id="qrImg" src="" alt="QR Code" />
+      </div>
+
+      <div class="pix-valor" id="pixValor">R$ 30,00</div>
+      <div class="pix-sub">à vista no PIX</div>
+
+      <div class="code-label">Código Copia e Cola:</div>
+      <div class="code-box" id="codeBox" onclick="copiarPix()">Carregando...</div>
+      <div class="code-hint">Toque no código para copiar</div>
+
+      <button class="btn-main" onclick="copiarPix()">
+        📋 Copiar Código PIX
+      </button>
+
+      <div class="status-badge status-waiting" id="statusBadge">
+        ⏳ <span id="statusText">Aguardando pagamento...</span>
+      </div>
+
+      <div class="expiry-txt" id="expiryTxt"></div>
+
+      <button class="btn-cancel" onclick="closePayModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXIT INTENT MODAL -->
+<div class="exit-modal" id="exitModal">
+  <div class="exit-box">
+    <span class="exit-icon">⚠️</span>
+    <div class="exit-title">Espera! Oferta exclusiva</div>
+    <p class="exit-desc">Estamos reduzindo o valor da taxa de verificação especialmente para você. <strong style="color:#f0eeff;">Essa oferta expira em breve!</strong></p>
+    <div class="exit-price-old">De R$ 30,00</div>
+    <div class="exit-price">R$ 25,00</div>
+    <div class="exit-timer">Oferta válida por: <span id="exitTimer">02:00</span></div>
+    <button class="btn-main" onclick="aceitarDesconto()" style="margin-bottom:10px;">
+      ✅ Aproveitar Desconto
+    </button>
+    <button class="btn-cancel" onclick="fecharExitModal()">Não, obrigado</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Código copiado!</div>
+
+<script>
+  const FUNC_URL = '/.netlify/functions/pix';
+
+  let currentPrice = 30.00;
+  let currentTxId = null;
+  let statusInterval = null;
+  let exitShown = false;
+  let exitTimerInterval = null;
+
+  async function callPix(action, payload) {
+    const res = await fetch(FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload })
+    });
+    return res.json();
+  }
+
+  function openPayModal() {
+    document.getElementById('payModal').classList.add('open');
+    updateModalPrice();
+    gerarPix();
+  }
+
+  function closePayModal() {
+    document.getElementById('payModal').classList.remove('open');
+    if (statusInterval) clearInterval(statusInterval);
+  }
+
+  function updateModalPrice() {
+    document.getElementById('pixValor').textContent = currentPrice === 25 ? 'R$ 25,00' : 'R$ 30,00';
+  }
+
+  async function gerarPix() {
+    document.getElementById('codeBox').textContent = 'Gerando PIX...';
+    document.getElementById('qrImg').src = '';
+
+    const identifier = `seguranca_${Date.now()}`;
+    const fakeEmail = `cliente${Date.now()}@verificacao.com`;
+
+    try {
+      const data = await callPix('create_pix', {
+        identifier,
+        amount: currentPrice,
+        client: {
+          name: 'Cliente',
+          email: fakeEmail,
+          phone: '11999999999',
+          document: '12345678909'
+        },
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      });
+
+      console.log('RESPOSTA:', JSON.stringify(data, null, 2));
+
+      if (data.errorCode || data.error) throw new Error(data.message || data.error);
+
+      currentTxId = data.transactionId || data.id || identifier;
+
+      const code =
+        data.pix?.code ||
+        data.pix?.qrcode ||
+        data.pix?.emv ||
+        data.qrcode ||
+        data.code ||
+        data.emv || '';
+
+      const base64 =
+        data.pix?.base64 ||
+        data.pix?.qrcodeImage ||
+        data.pix?.image ||
+        data.qrcodeImage ||
+        data.base64 || '';
+
+      const imageUrl =
+        data.pix?.image ||
+        data.pix?.imageUrl ||
+        data.imageUrl ||
+        data.image || '';
+
+      document.getElementById('codeBox').textContent = code || 'Código não disponível';
+      document.getElementById('pixValor').textContent = currentPrice === 25 ? 'R$ 25,00' : 'R$ 30,00';
+
+      const qrImg = document.getElementById('qrImg');
+      if (base64) {
+        qrImg.src = base64.startsWith('data:') ? base64 : `data:image/png;base64,${base64}`;
+      } else if (imageUrl) {
+        qrImg.src = imageUrl;
+      } else if (code) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(code)}`;
+      }
+
+      qrImg.onerror = () => {
+        if (code) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(code)}`;
+      };
+
+      const expiry = new Date(Date.now() + 30 * 60 * 1000);
+      document.getElementById('expiryTxt').textContent =
+        `Expira às ${expiry.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+
+      statusInterval = setInterval(verificarStatus, 10000);
+
+    } catch(e) {
+      console.error(e);
+      document.getElementById('codeBox').textContent = 'Erro ao gerar PIX. Tente novamente.';
+    }
+  }
+
+  async function verificarStatus() {
+    if (!currentTxId) return;
+    try {
+      const data = await callPix('check_status', { transactionId: currentTxId });
+      console.log('STATUS:', JSON.stringify(data, null, 2));
+
+      const badge = document.getElementById('statusBadge');
+      const txt = document.getElementById('statusText');
+      const status = data.status || '';
+
+      if (['COMPLETED', 'PAID', 'paid', 'completed', 'OK'].includes(status)) {
+        clearInterval(statusInterval);
+        badge.className = 'status-badge status-paid';
+        txt.textContent = 'Pagamento confirmado! ✅';
+        setTimeout(() => {
+          window.location.href = 'https://segurancatx.netlify.app/obrigado';
+        }, 2000);
+      } else if (['EXPIRED', 'expired', 'CANCELLED', 'cancelled'].includes(status)) {
+        clearInterval(statusInterval);
+        badge.className = 'status-badge status-expired';
+        txt.textContent = 'PIX expirado ❌';
+      }
+    } catch(e) {
+      console.error('Erro ao verificar status:', e);
+    }
+  }
+
+  function copiarPix() {
+    const code = document.getElementById('codeBox').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    });
+  }
+
+  function triggerExitIntent() {
+    if (exitShown) return;
+    exitShown = true;
+    document.getElementById('exitModal').classList.add('open');
+    startExitTimer();
+  }
+
+  function fecharExitModal() {
+    document.getElementById('exitModal').classList.remove('open');
+    if (exitTimerInterval) clearInterval(exitTimerInterval);
+  }
+
+  function aceitarDesconto() {
+    currentPrice = 25.00;
+    fecharExitModal();
+    document.getElementById('priceMain').textContent = 'R$ 25,00';
+    document.getElementById('priceOld').style.display = 'block';
+    document.getElementById('discountBadge').style.display = 'block';
+    openPayModal();
+  }
+
+  function startExitTimer() {
+    let seconds = 120;
+    const el = document.getElementById('exitTimer');
+    exitTimerInterval = setInterval(() => {
+      seconds--;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+      if (seconds <= 0) {
+        clearInterval(exitTimerInterval);
+        fecharExitModal();
+      }
+    }, 1000);
+  }
+
+  let lastScrollY = window.scrollY;
+  let lastScrollTime = Date.now();
+
+  window.addEventListener('scroll', () => {
+    const now = Date.now();
+    const dy = window.scrollY - lastScrollY;
+    const dt = now - lastScrollTime;
+    if (dy < -40 && dt < 300 && !exitShown && window.scrollY < 100) triggerExitIntent();
+    lastScrollY = window.scrollY;
+    lastScrollTime = now;
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', (e) => {
+    if (e.clientY < 10 && !exitShown) triggerExitIntent();
+  });
+
+  document.getElementById('payModal').addEventListener('click', function(e) {
+    if (e.target === this) closePayModal();
+  });
+</script>
+</body>
+</html>
